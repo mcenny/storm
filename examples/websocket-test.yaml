@@ -1,0 +1,29 @@
+# WebSocket Load Test Configuration
+name: websocket-test
+description: "WebSocket connection and messaging load test with RPS-based control"
+
+global:
+  phases:
+    - duration: 30s
+      target_rps: 20       # 20 WebSocket messages per second
+      rps_ramp_up_seconds: 5
+      max_workers: 10
+
+    - duration: 60s
+      target_rps: 100
+      max_workers: 30
+
+  request_timeout: 10s
+  latency_percentiles:
+    - 50
+    - 95
+    - 99
+
+websocket:
+  targets:
+    - name: "Chat Messages"
+      url: "wss://echo.websocket.org"
+      messages:
+        - "Hello from Storm!"
+        - "Load testing WebSocket"
+      weight: 1

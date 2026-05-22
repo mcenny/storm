@@ -1,0 +1,29 @@
+# Multi-Protocol Load Test Configuration
+name: multi-protocol-test
+description: "Test multiple protocols in a single test run"
+
+global:
+  phases:
+    - duration: 60s
+      target_vus: 100
+      ramp_up_seconds: 20
+
+  request_timeout: 30s
+  latency_percentiles:
+    - 50
+    - 95
+    - 99
+
+http:
+  targets:
+    - name: "API Health"
+      method: GET
+      url: "http://localhost:8080/health"
+      weight: 5
+
+tcp:
+  targets:
+    - name: "Redis Ping"
+      address: "localhost:6379"
+      data: "PING\r\n"
+      weight: 2

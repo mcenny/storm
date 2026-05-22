@@ -1,0 +1,66 @@
+# Storm Load Test Configuration
+name: http-api-test
+description: "Basic HTTP API load test with mixed phase types"
+tags:
+  environment: staging
+  team: backend
+
+global:
+  # Test phases — you can mix VU-based and RPS-based phases
+  phases:
+    # Phase 1: Ramp up using VUs (concurrent users)
+    - duration: 30s
+      target_vus: 20
+      ramp_up_seconds: 10
+
+    # Phase 2: Sustained load using VUs
+    - duration: 60s
+      target_vus: 50
+      ramp_up_seconds: 15
+
+    # Phase 3: RPS-based — exact requests per second regardless of response time
+    - duration: 30s
+      target_rps: 200       # 200 requests per second
+      rps_ramp_up_seconds: 10
+      max_workers: 50        # goroutine pool size (defaults to target_rps)
+
+    # Phase 4: Cool down using RPS
+    - duration: 30s
+      target_rps: 50
+      max_workers: 20
+
+  request_timeout: 30s
+  retry_count: 2
+  retry_delay: 100ms
+
+  # Latency percentiles to track
+  latency_percentiles:
+    - 50
+    - 75
+    - 90
+    - 95
+    - 99
+    - 99.9
+
+http:
+  targets:
+    - name: "Get Users"
+      method: GET
+      url: "https://jsonplaceholder.typicode.com/users"
+      weight: 2
+      keep_alive: true
+
+    - name: "Get Posts"
+      method: GET
+      url: "https://jsonplaceholder.typicode.com/posts"
+      weight: 3
+      keep_alive: true
+
+    - name: "Create Post"
+      method: POST
+      url: "https://jsonplaceholder.typicode.com/posts"
+      headers:
+        Content-Type: "application/json"
+      body: '{"title":"test","body":"test body","userId":1}'
+      weight: 1
+      keep_alive: true

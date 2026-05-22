@@ -1,0 +1,45 @@
+# Storm Load Test — RPS-based configuration
+name: rps-target-test
+description: "Maintain exact requests-per-second throughput regardless of response times"
+
+global:
+  phases:
+    # Gradual ramp-up in RPS
+    - duration: 30s
+      target_rps: 50
+      rps_ramp_up_seconds: 10
+      max_workers: 20
+
+    # Steady state at high RPS
+    - duration: 60s
+      target_rps: 500
+      rps_ramp_up_seconds: 20
+      max_workers: 100
+
+    # Step down
+    - duration: 30s
+      target_rps: 100
+      rps_ramp_up_seconds: 5
+      max_workers: 30
+
+  request_timeout: 30s
+  latency_percentiles:
+    - 50
+    - 95
+    - 99
+    - 99.9
+
+http:
+  targets:
+    - name: "GET /api/health"
+      method: GET
+      url: "http://localhost:8080/health"
+      keep_alive: true
+
+    - name: "POST /api/data"
+      method: POST
+      url: "http://localhost:8080/api/data"
+      headers:
+        Content-Type: "application/json"
+      body: '{"key":"value","nested":{"field":true}}'
+      keep_alive: true
